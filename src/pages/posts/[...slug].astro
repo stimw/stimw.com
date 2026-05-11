@@ -1,0 +1,23 @@
+---
+import { render } from "astro:content";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { getAllPosts, stripLangPrefix } from "@/data/post";
+import PostLayout from "@/layouts/BlogPost.astro";
+
+export const getStaticPaths = (async () => {
+  const blogEntries = await getAllPosts("en");
+  return blogEntries.map((post) => ({
+    params: { slug: stripLangPrefix(post.id) },
+    props: { post },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<PostLayout post={post}>
+  <Content />
+</PostLayout>

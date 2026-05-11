@@ -1,0 +1,166 @@
+---
+import LanguageSwitcher from "@/components/LanguageSwitcher.astro";
+import Search from "@/components/Search.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import { menuLinks } from "@/site.config";
+import { siteConfig } from "../../site.config";
+
+const lang = (Astro.currentLocale ?? "en") as "en" | "zh";
+const langPrefix = lang === "zh" ? "/zh" : "";
+const homeHref = lang === "zh" ? "/zh/" : "/";
+const localizedMenuLinks = menuLinks.map((link) => ({
+  ...link,
+  path: link.path === "/" ? homeHref : `${langPrefix}${link.path}`,
+}));
+---
+
+<header class="group relative mb-28 flex items-center" id="main-header">
+  <div class="logo-link flex grow items-center">
+    <a class="me-3 inline-flex shrink-0 sm:me-5" href={homeHref} aria-label={siteConfig.title}>
+      <span class="sprite-logo" aria-hidden="true"></span>
+    </a>
+    <div class="flex sm:flex-col">
+      <a
+        aria-current={Astro.url.pathname === homeHref ? "page" : false}
+        class="inline-block"
+        href={homeHref}
+      >
+        <span class="text-xl font-bold sm:text-2xl">{siteConfig.title}</span>
+      </a>
+      <nav
+        aria-label="Main menu"
+        class="bg-global-bg absolute -inset-x-4 top-12 hidden flex-col divide-y px-2 py-4 group-[.menu-open]:z-50 group-[.menu-open]:flex sm:static sm:z-auto sm:-ms-4 sm:mt-1 sm:flex sm:flex-row sm:divide-x sm:divide-y-0 sm:bg-transparent sm:p-0"
+        id="navigation-menu"
+      >
+        {
+          localizedMenuLinks.map((link) => (
+            <a
+              aria-current={Astro.url.pathname === link.path ? "page" : false}
+              class="text-accent px-2 py-4 font-semibold sm:px-4 sm:py-0 sm:underline-offset-2 sm:hover:underline"
+              href={link.path}
+            >
+              {link.title}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </div>
+  <Search />
+  <LanguageSwitcher />
+  <ThemeToggle />
+  <mobile-button>
+    <button
+      aria-expanded="false"
+      aria-haspopup="menu"
+      class="group relative ms-4 h-7 w-7 sm:invisible sm:hidden"
+      id="toggle-navigation-menu"
+      type="button"
+    >
+      <span class="sr-only">Open main menu</span>
+      <svg
+        aria-hidden="true"
+        class="absolute start-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 transition-all group-aria-expanded:scale-0 group-aria-expanded:opacity-0"
+        fill="none"
+        focusable="false"
+        id="line-svg"
+        stroke="currentColor"
+        stroke-width="1.5"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M3.75 9h16.5m-16.5 6.75h16.5" stroke-linecap="round" stroke-linejoin="round"
+        ></path>
+      </svg>
+      <svg
+        aria-hidden="true"
+        class="text-accent absolute start-1/2 top-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 scale-0 opacity-0 transition-all group-aria-expanded:scale-100 group-aria-expanded:opacity-100"
+        class="text-accent"
+        fill="none"
+        focusable="false"
+        id="cross-svg"
+        stroke="currentColor"
+        stroke-width="1.5"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </button>
+  </mobile-button>
+</header>
+
+<script>
+  import { toggleClass } from "@/utils/domElement";
+
+  class MobileNavBtn extends HTMLElement {
+    #menuOpen: boolean = false;
+
+    connectedCallback() {
+      const headerEl = document.getElementById("main-header")!;
+      const mobileButtonEl = this.querySelector<HTMLButtonElement>("button");
+
+      mobileButtonEl?.addEventListener("click", () => {
+        if (headerEl) toggleClass(headerEl, "menu-open");
+        this.#menuOpen = !this.#menuOpen;
+        mobileButtonEl.setAttribute("aria-expanded", this.#menuOpen.toString());
+      });
+    }
+  }
+
+  customElements.define("mobile-button", MobileNavBtn);
+</script>
+
+<style>
+  .sprite-logo {
+    /* Frame range from DinoSprites.ase tags */
+    /* idle 0-3 | move 4-9 | kick 10-12 | hurt 13-16 | crouch 17 | sneak 18-23 */
+    --frame-w: 24px;
+    --frame-h: 24px;
+    --sheet-count: 24; /* total frames in sprite sheet */
+    --start: 4; /* first frame of the animation we play */
+    --count: 6; /* number of frames in the animation */
+    --rest: 0; /* frame index to show when not hovering */
+    --scale: 2;
+    --duration: 0.6s;
+
+    display: inline-block;
+    width: calc(var(--frame-w) * var(--scale));
+    height: calc(var(--frame-h) * var(--scale));
+    background-image: url("/dino-vita.png");
+    background-repeat: no-repeat;
+    background-position: calc(var(--frame-w) * var(--rest) * var(--scale) * -1) 0;
+    background-size: calc(var(--frame-w) * var(--sheet-count) * var(--scale)) auto;
+    image-rendering: pixelated;
+    filter: grayscale(100%);
+    transition: filter 0.3s;
+  }
+
+  @media (min-width: 640px) {
+    .sprite-logo {
+      --scale: 3;
+    }
+  }
+
+  .logo-link:hover .sprite-logo,
+  .logo-link:focus-visible .sprite-logo {
+    filter: none;
+    animation: dino-walk var(--duration) steps(var(--count)) infinite;
+  }
+
+  @keyframes dino-walk {
+    from {
+      background-position: calc(var(--frame-w) * var(--start) * var(--scale) * -1) 0;
+    }
+    to {
+      background-position: calc(var(--frame-w) * (var(--start) + var(--count)) * var(--scale) * -1)
+        0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sprite-logo {
+      animation: none !important;
+    }
+  }
+</style>

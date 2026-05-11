@@ -1,0 +1,26 @@
+---
+import type { Lang } from "@/data/post";
+
+const lang = (Astro.currentLocale ?? "en") as Lang;
+const path = Astro.url.pathname;
+
+let otherHref: string;
+let otherLabel: string;
+
+if (lang === "zh") {
+  otherHref = path.replace(/^\/zh(\/|$)/, "/") || "/";
+  otherLabel = "EN";
+} else {
+  otherHref = path === "/" ? "/zh/" : `/zh${path}`;
+  otherLabel = "中文";
+}
+---
+
+<a
+  class="text-accent ms-4 px-2 py-1 text-sm font-semibold hover:underline sm:px-3"
+  href={otherHref}
+  hreflang={lang === "zh" ? "en" : "zh"}
+  aria-label={lang === "zh" ? "Switch to English" : "切换到中文"}
+>
+  {otherLabel}
+</a>

@@ -1,0 +1,54 @@
+---
+import type { CollectionEntry } from "astro:content";
+import PostPreview from "@/components/blog/PostPreview.astro";
+import SocialList from "@/components/SocialList.astro";
+import { getAllPosts } from "@/data/post";
+import PageLayout from "@/layouts/Base.astro";
+import { collectionDateSort } from "@/utils/date";
+
+const MAX_POSTS = 10;
+const allPosts = await getAllPosts("zh");
+const allPostsByDate = allPosts.sort(collectionDateSort) as CollectionEntry<"post">[];
+const latestPosts = allPostsByDate.slice(0, MAX_POSTS);
+
+const MAX_PINNED_POSTS = 3;
+const pinnedPosts = allPostsByDate
+  .values()
+  .filter((p) => p.data.pinned)
+  .take(MAX_PINNED_POSTS)
+  .toArray();
+---
+
+<PageLayout meta={{ title: "首页" }}>
+  <section>
+    <h1 class="title mb-12">你好，我是 stimw</h1>
+    <p class="mb-4">欢迎，这里偶尔写点笔记和长一点的文章。</p>
+    <SocialList />
+  </section>
+  {
+    pinnedPosts.length > 0 && (
+      <section class="mt-16">
+        <h2 class="title mb-6 text-xl">置顶文章</h2>
+        <ul class="space-y-4" role="list">
+          {pinnedPosts.map((p) => (
+            <li class="grid gap-1 sm:grid-cols-[auto_1fr]">
+              <PostPreview post={p} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  <section class="mt-16">
+    <h2 class="title text-accent mb-6 text-xl"><a href="/zh/posts/">文章</a></h2>
+    <ul class="space-y-4" role="list">
+      {
+        latestPosts.map((p) => (
+          <li class="grid gap-1 sm:grid-cols-[auto_1fr]">
+            <PostPreview post={p} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</PageLayout>
